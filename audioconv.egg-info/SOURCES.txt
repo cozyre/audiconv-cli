@@ -1,0 +1,8 @@
+README.md
+audioconv.py
+pyproject.toml
+audioconv.egg-info/PKG-INFO
+audioconv.egg-info/SOURCES.txt
+audioconv.egg-info/dependency_links.txt
+audioconv.egg-info/entry_points.txt
+audioconv.egg-info/top_level.txt

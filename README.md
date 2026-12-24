@@ -76,45 +76,54 @@ audioconv --help
 
 ## Usage
 
-```
-audioconv FILE [FILE ...] -t FORMAT [-f]
+### Interactive mode
+
+Just run `audioconv` with no arguments (or `-i` / `--interactive`) to launch a
+guided menu in your terminal:
+
+```bash
+audioconv
 ```
 
-| Option        | Description               |
-|---------------|---------------------------|
-| `-t`, `--to`  | Output format (required)  |
-| `-f`, `--force` | Overwrite existing output |
-| `-h`, `--help`  | Show help                 |
+You can choose to:
+- Convert one or more specific files
+- Convert an entire folder (with optional subfolder scanning)
+- Pick which source file types (e.g. `.wav`, `.flac`) to convert
+- Choose the output format and destination folder
+- Decide whether to overwrite existing files
 
-The output is saved next to the source file, with the new extension.
+### Command-line mode
+
+```
+audioconv [PATH ...] [-t FORMAT] [-o DIR] [-r] [-f] [-i]
+```
+
+| Option              | Description                                                      |
+|---------------------|------------------------------------------------------------------|
+| `-t`, `--to FORMAT` | Output format (`mp3`, `wav`, `flac`, `ogg`, `m4a`, `opus`)       |
+| `-o`, `--output DIR`| Save converted files to `DIR` instead of next to the originals   |
+| `-r`, `--recursive` | Include subfolders when converting a folder                      |
+| `-f`, `--force`     | Overwrite existing output files without asking                   |
+| `-i`, `--interactive`| Launch interactive prompts                                      |
+| `-h`, `--help`      | Show help and examples                                           |
+
+By default, each converted file is saved next to the source file with the new
+extension. When converting a folder with `-o`, subfolder structure is preserved
+inside the output directory.
 
 ```bash
 audioconv song.wav -t mp3
 audioconv intro.mp3 outro.flac -t ogg
+audioconv ./music -t mp3
+audioconv ./music -t mp3 -r -o ./converted
 audioconv "my recording.m4a" -t wav -f
 ```
 
-### Converting a whole folder
-
-**macOS and Linux**
-
-```bash
-audioconv *.wav -t mp3
-```
-
-**Windows PowerShell** (wildcards are not expanded automatically)
-
-```powershell
-audioconv (Get-ChildItem *.wav).FullName -t mp3
-```
-
-**Windows Command Prompt**
-
-```bat
-for %f in (*.wav) do audioconv "%f" -t mp3
-```
-
-In a `.bat` file, write `%%f` instead of `%f`.
+When you pass a folder in an interactive terminal, `audioconv` scans the audio
+files inside and lets you choose which extensions to convert. In non-interactive
+scripts, it converts all supported input formats (`.mp3`, `.wav`, `.flac`,
+`.ogg`, `.m4a`, `.opus`, `.aac`, `.wma`, `.aiff`, `.aif`, `.alac`, `.m4b`,
+`.webm`).
 
 ## Audio quality
 
@@ -128,8 +137,8 @@ In a `.bat` file, write `%%f` instead of `%f`.
 |---------|-----|
 | `audioconv` is not recognized | Run `pipx ensurepath` and open a new terminal |
 | `ffmpeg is not installed or not on PATH` | Install FFmpeg, then open a new terminal |
-| `output exists` | Add `-f`, or rename the existing file |
-| `already mp3` (or another format) | The source already has the target extension |
+| `skipped (exists, use -f to overwrite)` | Add `-f`, or run interactively to choose per file |
+| `skipped (already mp3)` | The source already has the target extension |
 
 ## Updating
 
@@ -174,6 +183,14 @@ pipx uninstall audioconv
 With uv: `uv tool uninstall audioconv`
 
 ## Changelog
+
+### 0.2.0
+
+- Added guided interactive mode when running `audioconv` with no arguments (or `-i`/`--interactive`) using `questionary` arrow-key menus.
+- Added folder conversion with `-r`/`--recursive` subfolder support and source extension selection.
+- Added `-o`/`--output` to save converted files to a custom directory (preserving subfolder structure for folders).
+- Improved `--help` output with examples and added end-of-run conversion summary (converted, skipped, failed).
+- Added interactive overwrite confirmation (Yes / No / Yes to all / No to all).
 
 ### 0.1.0
 
